@@ -5,9 +5,18 @@ const FoodAnalysisApp = () => {
   const [tg, setTg] = useState(null);
 
   useEffect(() => {
+    if (window.Telegram?.WebApp) {
+      const webApp = window.Telegram.WebApp;
+      setTg(webApp);
+      webApp.ready();
+      webApp.expand();
+      return;
+    }
+
     const script = document.createElement('script');
     script.src = 'https://telegram.org/js/telegram-web-app.js';
     script.async = true;
+    script.crossOrigin = 'anonymous';
     script.onload = () => {
       if (window.Telegram?.WebApp) {
         const webApp = window.Telegram.WebApp;
@@ -16,7 +25,14 @@ const FoodAnalysisApp = () => {
         webApp.expand();
       }
     };
+    script.onerror = () => {
+      // Telegram SDK failed to load — app will remain in non-functional state
+    };
     document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
   }, []);
 
   const handleTakePhoto = async () => {
