@@ -1,33 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Camera } from 'lucide-react';
+import { useTelegramWebApp } from '../hooks/useTelegramWebApp';
 
 const FoodAnalysisApp = () => {
-  const [tg, setTg] = useState(null);
-
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://telegram.org/js/telegram-web-app.js';
-    script.async = true;
-    script.onload = () => {
-      if (window.Telegram?.WebApp) {
-        const webApp = window.Telegram.WebApp;
-        setTg(webApp);
-        webApp.ready();
-        webApp.expand();
-      }
-    };
-    document.body.appendChild(script);
-  }, []);
+  const tg = useTelegramWebApp();
 
   const handleTakePhoto = async () => {
     if (!tg) return;
 
-    // Используем Telegram API для отправки фото напрямую в бот
     tg.sendData(JSON.stringify({
       action: 'requestPhoto'
     }));
 
-    // Закрываем WebApp, так как фото будет обрабатываться в боте
     tg.close();
   };
 
